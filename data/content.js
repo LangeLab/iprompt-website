@@ -16,7 +16,7 @@
 window.siteContent = {
   // Shows the yellow "draft preview" banner and all PLACEHOLDER labels.
   // Set to false before the public launch.
-  draftMode: true,
+  draftMode: false,
 
   // Registration link (external platform). Empty → "Registration opens February 1".
   // Filled → every registration button switches to "Register".
