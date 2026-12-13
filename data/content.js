@@ -29,7 +29,7 @@ window.siteContent = {
   // "Notify me" inline form → Google Sheet. Paste the Google Apps Script web app URL
   // (ends in /exec). When filled, emails typed on the site are saved to the sheet.
   // Takes priority over notifyFormUrl.
-  notifySheetUrl: "https://script.google.com/macros/s/AKfycbxJeIZh3Px7CdtgQZk7_1icPWDMswQsn0l2BL3Ck09SnAmOgx8MQzPwnwe3P-B8DUJMNQ/exec",
+  notifySheetUrl: "https://script.google.com/macros/s/AKfycbySplahjZjiQ_XKppKVIFk1oZ3ElYHsy62p885cFQCvRM8pl3sx3CrCC0Vmv7xeGqXBSA/exec",
 
   event: {
     shortName: "iPROMPT 2027",
