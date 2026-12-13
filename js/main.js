@@ -561,10 +561,35 @@
       event.preventDefault();
       const input = byId("notifyEmail");
       status.classList.remove("is-error");
-      if (!input.value || !input.checkValidity()) {
+      // Same loose check as the Google Sheet script: accepts accents, "+", etc.
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) {
         status.textContent = "Please enter a valid email address.";
         status.classList.add("is-error");
         input.focus();
+        return;
+      }
+      // Connected to a Google Sheet (Apps Script web app)
+      if (!isEmpty(content.notifySheetUrl)) {
+        const button = form.querySelector('button[type="submit"]');
+        const honeypot = byId("notifyWebsite");
+        if (honeypot && honeypot.value) { form.reset(); return; }
+        const body = new URLSearchParams();
+        body.append("email", input.value.trim());
+        body.append("page", location.pathname);
+        button.disabled = true;
+        status.textContent = "Sending…";
+        fetch(content.notifySheetUrl, { method: "POST", body: body })
+          .then(function (response) { return response.json(); })
+          .then(function (result) {
+            if (!result || result.result !== "success") throw new Error("Not saved");
+            status.textContent = "Thank you! We will email you when registration opens.";
+            form.reset();
+          })
+          .catch(function () {
+            status.textContent = "Sorry, something went wrong. Please try again later.";
+            status.classList.add("is-error");
+          })
+          .finally(function () { button.disabled = false; });
         return;
       }
       // Visual-only: nothing is sent or stored

@@ -26,6 +26,11 @@ window.siteContent = {
   // Paste the institution-approved form link here (e.g. UBC Survey Tool or Microsoft Forms).
   notifyFormUrl: "",
 
+  // "Notify me" inline form → Google Sheet. Paste the Google Apps Script web app URL
+  // (ends in /exec). When filled, emails typed on the site are saved to the sheet.
+  // Takes priority over notifyFormUrl.
+  notifySheetUrl: "https://script.google.com/macros/s/AKfycbxJeIZh3Px7CdtgQZk7_1icPWDMswQsn0l2BL3Ck09SnAmOgx8MQzPwnwe3P-B8DUJMNQ/exec",
+
   event: {
     shortName: "iPROMPT 2027",
     fullName: "Proteomics in Molecular Pathology & Tumour Boards",
