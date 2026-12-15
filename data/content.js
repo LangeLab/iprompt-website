@@ -74,8 +74,8 @@ window.siteContent = {
   // KEY DATES
   // ---------------------------------------------------------------------------
   keyDates: [
+    { label: "Abstract / poster submission opens", date: "2027-01-01" },
     { label: "Registration opens", date: "2027-02-01" },
-    { label: "Abstract / poster submission opens", date: "2027-02-01" },
     { label: "Abstract / poster submission closes", date: "2027-03-01" },
     { label: "Symposium · Day 1", date: "2027-04-12", highlight: true },
     { label: "Symposium · Day 2", date: "2027-04-13", highlight: true }
@@ -89,10 +89,21 @@ window.siteContent = {
     url: "https://www.bcchr.ca/",
     room: "Auditorium",
     address: "938 28th Ave W, Vancouver, BC V5Z 4H4",
+    // How to get in: shown under "Entrance" in the Venue section.
+    entrance: "Door 18",
+    entranceNote: "",
+    // Photo of the entrance (helps people find the door). Empty → hidden.
+    photo: "assets/venue/venue-door-18.jpg",
+    photoAlt: "Entrance of the BC Children's Hospital Research Institute, with the Research Institute & Foundation canopy and the door 18 sign",
+    // Campus wayfinding map from BC Children's Hospital Foundation (bcchf.ca/contact). Empty → hidden.
+    campusMapUrl: "assets/docs/bcchf-campus-map.pdf",
+    campusMapPreview: "assets/venue/campus-map-preview.jpg",
     // OpenStreetMap embed (no account or key needed).
     mapEmbedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=-123.1335%2C49.2427%2C-123.1195%2C49.2486&layer=mapnik&marker=49.245668%2C-123.126506",
-    // Opens the venue in Google Maps in a new tab.
-    mapLink: "https://www.google.com/maps/search/?api=1&query=BC+Children%27s+Hospital+Research+Institute%2C+938+28th+Ave+W%2C+Vancouver%2C+BC+V5Z+4H4"
+    // Opens the venue in Google Maps in a new tab (button under the map).
+    mapLink: "https://www.google.com/maps/search/?api=1&query=BC+Children%27s+Hospital+Research+Institute%2C+938+28th+Ave+W%2C+Vancouver%2C+BC+V5Z+4H4",
+    // Opens the venue in Apple Maps (same pin as the map above). Empty → button hidden.
+    appleMapLink: "https://maps.apple.com/?ll=49.245668,-123.126506&q=BC%20Children%27s%20Hospital%20Research%20Institute"
   },
 
   // ---------------------------------------------------------------------------

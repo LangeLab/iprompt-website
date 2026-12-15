@@ -331,6 +331,31 @@ p { margin: 0 0 1em; }
   background: linear-gradient(180deg, var(--white) 0%, var(--white) 62%, var(--tint) 100%);
   border-bottom: 1px solid var(--line);
 }
+/* v9: Vancouver skyline as a strip at the bottom of the hero; its sky fades into
+   white, so all text and buttons stay on a white background. Strip is 1920×660. */
+.hero-photo {
+  --strip-h: 34.375vw;                 /* 660 / 1920 of the viewport width */
+  padding-bottom: calc(var(--strip-h) * .78);
+  background:
+    linear-gradient(180deg, var(--white) 0%, rgba(255, 255, 255, .7) 22%, rgba(255, 255, 255, 0) 52%) center bottom / 100% var(--strip-h) no-repeat,
+    url("../assets/venue/vancouver-hero.jpg") center bottom / 100% auto no-repeat,
+    var(--white);
+}
+@media (max-width: 960px) {
+  .hero-photo {
+    background:
+      linear-gradient(180deg, var(--white) 0%, rgba(255, 255, 255, .7) 22%, rgba(255, 255, 255, 0) 52%) center bottom / 100% var(--strip-h) no-repeat,
+      url("../assets/venue/vancouver-hero-960.jpg") center bottom / 100% auto no-repeat,
+      var(--white);
+  }
+}
+@media (max-width: 640px) {
+  .hero-photo { --strip-h: 60vw; padding-bottom: calc(var(--strip-h) * .92); }
+  .door-badge { width: 3.4rem; height: 3.4rem; font-size: 1.3rem; left: .75rem; bottom: .75rem; }
+  .hero-photo { background-size: 100% var(--strip-h), auto var(--strip-h), auto; }
+}
+.hero-photo .hero-actions .btn-outline { background: var(--white); }
+.hero-photo .hero-actions .btn-outline:hover { background: var(--navy); }
 .hero-content { text-align: center; }
 .hero-logo {
   width: clamp(220px, 32vw, 380px);
@@ -608,7 +633,7 @@ p { margin: 0 0 1em; }
   gap: clamp(2rem, 5vw, 4rem);
   align-items: start;
 }
-.venue-details dl { margin: 0 0 1.5rem; }
+.venue-details dl { margin: 0; }
 .venue-details dt {
   margin-top: 1rem;
   color: var(--text-soft);
@@ -620,6 +645,77 @@ p { margin: 0 0 1em; }
 .venue-details dd { margin: .2rem 0 0; font-size: 1.1rem; font-weight: 800; }
 .venue-details dd a { color: var(--navy); }
 .venue-details .dd-soft { font-weight: 400; color: var(--text-soft); }
+.map-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .9rem; }
+.venue-figure .fig-source { color: var(--text-soft); font-weight: 400; font-size: .85rem; }
+
+/* Entrance photo + campus map (v9) */
+.venue-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+.venue-figure { margin: 0; }
+.venue-figure-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: var(--tint);
+}
+.venue-figure-media img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .6s var(--ease);
+}
+.venue-campus .venue-figure-media { background: var(--white); border: 1px solid var(--line); }
+.venue-campus .venue-figure-media img { object-fit: cover; object-position: 30% 40%; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .venue-figure:hover .venue-figure-media img { transform: scale(1.03); }
+  .venue-campus:hover .venue-figure-media img { transform: none; }
+}
+.venue-campus a.venue-figure-media:hover { box-shadow: var(--shadow-hover); }
+.door-badge {
+  position: absolute;
+  left: 1rem; bottom: 1rem;
+  display: grid;
+  place-items: center;
+  width: 4.2rem; height: 4.2rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 4px var(--white), var(--shadow);
+}
+.door-badge small {
+  display: block;
+  margin-bottom: -.6rem;
+  font-size: .62rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.media-chip {
+  position: absolute;
+  right: .9rem; bottom: .9rem;
+  padding: .35rem .8rem;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: .85rem;
+  font-weight: 800;
+}
+.venue-figure figcaption {
+  margin-top: .8rem;
+  color: var(--text-soft);
+  font-size: .95rem;
+  line-height: 1.5;
+}
+.venue-figure figcaption { color: var(--navy); font-weight: 800; }
+
 .center-lead { margin-inline: auto; }
 .map-frame {
   overflow: hidden;
@@ -1012,6 +1108,7 @@ p { margin: 0 0 1em; }
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .about-grid, .venue-grid, .dates-grid, .touch-grid { grid-template-columns: 1fr; }
+  .venue-gallery { grid-template-columns: 1fr; }
   .acronym { justify-content: center; }
 }
 

@@ -181,19 +181,46 @@
         : '<a href="' + escapeHtml(venue.url) + '" target="_blank" rel="noopener">' + escapeHtml(venue.name) + "</a>";
       let rows = "<dt>Location</dt><dd>" + name + (isEmpty(venue.room) ? "" : "<br><span class=\"dd-soft\">" + escapeHtml(venue.room) + "</span>") + "</dd>";
       rows += "<dt>Address</dt><dd>" + valueOr(venue.address, "Address TBA") + "</dd>";
-      rows += "<dt>Dates</dt><dd>" + formatDateRange(event.startDate, event.endDate) + "</dd>";
-      let html = "<dl>" + rows + "</dl>";
-      if (!isEmpty(venue.mapLink)) {
-        html += '<a class="btn btn-outline" href="' + escapeHtml(venue.mapLink) + '" target="_blank" rel="noopener">' +
-          icons.external + "Open in Google Maps</a>";
+      if (!isEmpty(venue.entrance)) {
+        rows += "<dt>Entrance</dt><dd>" + escapeHtml(venue.entrance) +
+          (isEmpty(venue.entranceNote) ? "" : '<br><span class="dd-soft">' + escapeHtml(venue.entranceNote) + "</span>") + "</dd>";
       }
-      details.innerHTML = html;
+      details.innerHTML = "<dl>" + rows + "</dl>";
+
+      const gallery = byId("venueGallery");
+      if (gallery) {
+        let g = "";
+        if (!isEmpty(venue.photo)) {
+          g += '<figure class="venue-figure venue-photo">' +
+            '<div class="venue-figure-media"><img src="' + escapeHtml(venue.photo) + '" alt="' + escapeHtml(venue.photoAlt || "") + '" width="900" height="600" loading="lazy">' +
+            '</div>' +
+            "<figcaption>Door 18 – BC Children's Research Institute</figcaption></figure>";
+        }
+        if (!isEmpty(venue.campusMapUrl) && !isEmpty(venue.campusMapPreview)) {
+          g += '<figure class="venue-figure venue-campus">' +
+            '<a class="venue-figure-media" href="' + escapeHtml(venue.campusMapUrl) + '" download>' +
+            '<img src="' + escapeHtml(venue.campusMapPreview) + '" alt="BC Children\'s and BC Women\'s campus wayfinding map" loading="lazy">' +
+            '<span class="media-chip">Download PDF</span></a>' +
+            '<figcaption>Campus map <span class="fig-source">· Source: <a href="https://www.bcchf.ca/contact/" target="_blank" rel="noopener">BC Children\'s Hospital Foundation</a></span></figcaption></figure>';
+        }
+        gallery.innerHTML = g;
+        gallery.hidden = g === "";
+      }
     }
 
     const map = byId("venueMap");
     if (map) {
       if (!isEmpty(venue.mapEmbedUrl)) {
         map.innerHTML = '<iframe src="' + escapeHtml(venue.mapEmbedUrl) + '" title="Map showing ' + escapeHtml(venue.name) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+        let buttons = "";
+        if (!isEmpty(venue.mapLink)) {
+          buttons += '<a class="btn btn-outline btn-small" href="' + escapeHtml(venue.mapLink) + '" target="_blank" rel="noopener">' + icons.external + "Google Maps</a>";
+        }
+        if (!isEmpty(venue.appleMapLink)) {
+          buttons += '<a class="btn btn-outline btn-small" href="' + escapeHtml(venue.appleMapLink) + '" target="_blank" rel="noopener">' + icons.external + "Apple Maps</a>";
+        }
+        const mapButtons = byId("venueMapButtons");
+        if (mapButtons) mapButtons.innerHTML = buttons;
       } else {
         map.innerHTML = '<div class="map-placeholder"><p>' + (isDraft ? placeholder("Map") : "") + "</p></div>";
       }
