@@ -350,9 +350,15 @@ p { margin: 0 0 1em; }
   }
 }
 @media (max-width: 640px) {
-  .hero-photo { --strip-h: 60vw; padding-bottom: calc(var(--strip-h) * .92); }
-  .door-badge { width: 3.4rem; height: 3.4rem; font-size: 1.3rem; left: .75rem; bottom: .75rem; }
-  .hero-photo { background-size: 100% var(--strip-h), auto var(--strip-h), auto; }
+  /* Phones (v10): skyline cropped (zoomed ~1.6×) so the buildings just reach the buttons, as on desktop */
+  .hero-photo {
+    --strip-h: 55vw;
+    padding-bottom: calc(var(--strip-h) * .8);
+    background:
+      linear-gradient(180deg, var(--white) 0%, rgba(255, 255, 255, .7) 18%, rgba(255, 255, 255, 0) 45%) center bottom / 100% var(--strip-h) no-repeat,
+      url("../assets/venue/vancouver-hero-960.jpg") 58% bottom / auto var(--strip-h) no-repeat,
+      var(--white);
+  }
 }
 .hero-photo .hero-actions .btn-outline { background: var(--white); }
 .hero-photo .hero-actions .btn-outline:hover { background: var(--navy); }
