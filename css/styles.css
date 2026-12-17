@@ -331,37 +331,62 @@ p { margin: 0 0 1em; }
   background: linear-gradient(180deg, var(--white) 0%, var(--white) 62%, var(--tint) 100%);
   border-bottom: 1px solid var(--line);
 }
-/* v9: Vancouver skyline as a strip at the bottom of the hero; its sky fades into
-   white, so all text and buttons stay on a white background. Strip is 1920×660. */
-.hero-photo {
-  --strip-h: 34.375vw;                 /* 660 / 1920 of the viewport width */
-  padding-bottom: calc(var(--strip-h) * .78);
-  background:
-    linear-gradient(180deg, var(--white) 0%, rgba(255, 255, 255, .7) 22%, rgba(255, 255, 255, 0) 52%) center bottom / 100% var(--strip-h) no-repeat,
-    url("../assets/venue/vancouver-hero.jpg") center bottom / 100% auto no-repeat,
-    var(--white);
+/* v12: a random Vancouver photo (js: initHeroPhoto) behind the whole hero, under an
+   even white veil. Wide screens: the photo covers the hero, with the hero kept close
+   to the photo's proportions so little is cropped. Portrait screens (phones): the
+   whole photo is shown, uncropped, under the buttons. */
+.hero-bg {
+  --hero-ratio: 1.5;
+  --hero-veil: .7;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--white);
 }
-@media (max-width: 960px) {
-  .hero-photo {
-    background:
-      linear-gradient(180deg, var(--white) 0%, rgba(255, 255, 255, .7) 22%, rgba(255, 255, 255, 0) 52%) center bottom / 100% var(--strip-h) no-repeat,
-      url("../assets/venue/vancouver-hero-960.jpg") center bottom / 100% auto no-repeat,
-      var(--white);
+.hero-photo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--white);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: var(--hero-focus, 50% 50%);
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+}
+.hero-photo-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, var(--hero-veil));
+}
+.hero-bg.has-photo .hero-photo-layer { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hero-photo-layer { transition: none; } }
+@media (orientation: landscape) and (min-width: 641px) {
+  .hero-bg {
+    display: flex;
+    align-items: center;
+    /* Fill the screen, but never be much taller than the photo's own proportions */
+    min-height: min(calc(100svh - var(--header-height)), calc(100vw / var(--hero-ratio) * 1.12));
   }
+  .hero-bg > .container { flex: 0 1 auto; }
 }
-@media (max-width: 640px) {
-  /* Phones (v10): skyline cropped (zoomed ~1.6×) so the buildings just reach the buttons, as on desktop */
-  .hero-photo {
-    --strip-h: 55vw;
-    padding-bottom: calc(var(--strip-h) * .8);
-    background:
-      linear-gradient(180deg, var(--white) 0%, rgba(255, 255, 255, .7) 18%, rgba(255, 255, 255, 0) 45%) center bottom / 100% var(--strip-h) no-repeat,
-      url("../assets/venue/vancouver-hero-960.jpg") 58% bottom / auto var(--strip-h) no-repeat,
-      var(--white);
-  }
+/* Soft white halo behind the hero text so it stays legible on the veiled photo */
+.hero-bg.has-photo :is(.hero-eyebrow, .hero-title, .hero-date, .hero-place) {
+  text-shadow: 0 0 2px #fff, 0 0 6px #fff, 0 0 14px #fff, 0 0 24px rgba(255, 255, 255, .9);
 }
-.hero-photo .hero-actions .btn-outline { background: var(--white); }
-.hero-photo .hero-actions .btn-outline:hover { background: var(--navy); }
+/* One shade darker than the flyer coral so it stays ≥ 3:1 over the photo */
+.hero-bg.has-photo .hero-eyebrow { color: #E5584F; }
+.hero-bg .hero-actions .btn-outline { background: var(--white); }
+.hero-bg .hero-actions .btn-outline:hover { background: var(--navy); }
+
+/* Portrait screens (phones, tablets held upright): same white-veiled photo behind the
+   text, cropped on its most interesting part (focusMobile) with its own veil (veilMobile)
+   in data/content.js. */
+@media (orientation: portrait), (max-width: 640px) {
+  .hero-photo-layer { background-position: var(--hero-focus-m, var(--hero-focus, 50% 50%)); }
+  .hero-photo-layer::after { background: rgba(255, 255, 255, var(--hero-veil-m, var(--hero-veil))); }
+}
+
 .hero-content { text-align: center; }
 .hero-logo {
   width: clamp(220px, 32vw, 380px);
@@ -611,6 +636,7 @@ p { margin: 0 0 1em; }
   font-size: 1.05rem;
 }
 .timeline-item.is-highlight .timeline-label { font-weight: 800; }
+.timeline-item.is-bold .timeline-label { font-weight: 800; }
 
 /* ---------- Cards and grids ---------- */
 .card-grid,
@@ -959,6 +985,140 @@ p { margin: 0 0 1em; }
 .form-note { color: rgba(255, 255, 255, .86); font-size: .95rem; margin-bottom: .5rem; }
 .form-status { min-height: 1.6em; margin: 0; font-weight: 800; }
 .form-status.is-error { color: #FFB3AD; }
+
+/* ---------- Call for abstracts ---------- */
+.abstracts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+.abstracts-grid .section-head { margin-bottom: 0; position: sticky; top: calc(var(--header-height) + 1.5rem); }
+.abstract-facts { margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+.abstract-facts li {
+  padding: .75rem 1rem;
+  border-left: 4px solid var(--teal);
+  background: var(--tint);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+}
+/* Main page: short call for abstracts with a link to abstracts.html */
+.abstracts-teaser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: end;
+}
+.abstracts-teaser-side { display: grid; gap: 1.5rem; justify-items: start; }
+.abstracts-teaser-side .abstract-facts { margin: 0; width: 100%; }
+@media (max-width: 800px) { .abstracts-teaser { grid-template-columns: 1fr; } }
+/* Abstract page */
+.abstract-facts-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.section-form { padding-top: 1.5rem; }
+
+/* Confirmation after submitting an abstract */
+.submit-toast {
+  position: fixed;
+  z-index: 60;
+  top: calc(var(--header-height) + 1rem);
+  left: 50%;
+  translate: -50% 0;
+  width: min(640px, calc(100% - 2rem));
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: 1rem 1rem 1rem 1.25rem;
+  background: var(--white);
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-left: 5px solid #1B6E3A;
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-hover);
+  font-weight: 800;
+}
+.submit-toast .icon { flex: none; width: 1.4rem; height: 1.4rem; fill: #1B6E3A; margin-top: .1rem; }
+.submit-toast p { margin: 0; flex: 1; }
+.submit-toast-close {
+  flex: none;
+  width: 2rem; height: 2rem;
+  margin: -.35rem -.25rem 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--navy);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.submit-toast-close:hover { background: var(--tint); }
+
+.abstract-form {
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.abstract-form fieldset { margin: 0 0 1.75rem; padding: 0; border: 0; min-width: 0; }
+.abstract-form legend {
+  margin-bottom: 1rem;
+  padding: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.field { margin-bottom: 1rem; min-width: 0; }
+.field label { display: block; margin-bottom: .35rem; font-weight: 800; font-size: .95rem; }
+.field input, .field select, .field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: .65rem .9rem;
+  border: 1.5px solid #8FA3B1;
+  border-radius: var(--radius-small);
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.field textarea { resize: vertical; line-height: 1.55; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(34, 136, 156, .25);
+}
+.field-hint { margin: .35rem 0 0; color: var(--text-soft); font-size: .88rem; }
+.field-hint-split { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.word-count { font-weight: 800; white-space: nowrap; }
+.word-count.is-over { color: #B3261E; }
+.choice-group { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.choice-group legend { width: 100%; }
+.choice-group .field-hint { width: 100%; }
+.choice { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-weight: 400; }
+.choice input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--navy); flex: none; }
+.choice-consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: .25rem .6rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+.choice-consent input { margin-top: .15rem; }
+.choice-consent .field-error { grid-column: 2; margin-top: 0; }
+.has-error input, .has-error select, .has-error textarea { border-color: #B3261E; }
+.field-error { width: 100%; margin: .35rem 0 0; color: #B3261E; font-size: .9rem; font-weight: 800; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.abstract-form .form-status { color: var(--navy); }
+.abstract-form .form-status.is-error { color: #B3261E; }
+.abstract-form .form-status.is-success { color: #1B6E3A; }
+.form-note-dark { margin: 1.25rem 0 0; color: var(--text-soft); font-size: .9rem; }
+@media (max-width: 900px) {
+  .abstracts-grid { grid-template-columns: 1fr; }
+  .abstracts-grid .section-head { position: static; }
+}
+@media (max-width: 560px) {
+  .field-row { grid-template-columns: 1fr; }
+}
 
 /* ---------- People ---------- */
 .people-grid {

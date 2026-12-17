@@ -155,13 +155,14 @@
     const list = byId("timeline");
     if (!list) return;
     const items = (content.keyDates || []).filter(function (item) {
-      return isDraft || !isEmpty(item.date);
+      return isDraft || !isEmpty(item.date) || !isEmpty(item.text);
     });
     list.innerHTML = items.map(function (item, index) {
-      const dateHtml = isEmpty(item.date)
-        ? placeholder("Date TBA")
-        : '<time datetime="' + escapeHtml(item.date) + '">' + formatDate(item.date) + "</time>";
-      return '<li class="timeline-item reveal' + (item.highlight ? " is-highlight" : "") + '" style="--reveal-delay:' + Math.min(index * 0.06, 0.4) + 's">' +
+      // `text` (e.g. "Open now", "Soon") is shown instead of a date when there is no fixed date
+      const dateHtml = !isEmpty(item.date)
+        ? '<time datetime="' + escapeHtml(item.date) + '">' + formatDate(item.date) + "</time>"
+        : (!isEmpty(item.text) ? escapeHtml(item.text) : placeholder("Date TBA"));
+      return '<li class="timeline-item reveal' + (item.highlight ? " is-highlight" : "") + (item.bold ? " is-bold" : "") + '" style="--reveal-delay:' + Math.min(index * 0.06, 0.4) + 's">' +
         '<span class="timeline-date">' + dateHtml + "</span>" +
         '<span class="timeline-label">' + escapeHtml(item.label) + "</span>" +
         "</li>";
@@ -418,17 +419,224 @@
   }
 
   function renderAbstracts() {
-    const box = byId("abstractsBody");
-    if (!box || !sections.abstracts) return;
+    if (!sections.abstracts) return;
     const a = content.abstracts || {};
-    let html = "<p>" + escapeHtml(a.instructions) + (a.isSample ? " " + placeholder("Sample") : "") + "</p>";
-    html += "<p><strong>Deadline:</strong> " + (isEmpty(a.deadline) ? placeholder("Date TBA") : formatDate(a.deadline)) + "</p>";
-    if (!isEmpty(a.submissionUrl)) {
-      html += '<a class="btn btn-navy" href="' + escapeHtml(a.submissionUrl) + '" target="_blank" rel="noopener">Submit an abstract</a>';
-    } else {
-      html += '<a class="btn btn-navy" aria-disabled="true" role="link" tabindex="-1">Submission opens soon</a>';
+    const intro = byId("abstractsIntro");
+    if (intro && !isEmpty(a.intro)) intro.textContent = a.intro;
+    const deadline = byId("abstractDeadline");
+    const deadlineItem = document.querySelector('[data-fact="deadline"]');
+    if (deadline && deadlineItem && !isEmpty(a.deadline)) {
+      deadline.textContent = formatDate(a.deadline);
+      deadlineItem.hidden = false;
     }
-    box.innerHTML = html;
+    if (a.wordLimit) {
+      document.querySelectorAll(".js-word-limit").forEach(function (el) { el.textContent = String(a.wordLimit); });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * Abstract submission form → Google Sheet (Apps Script web app)
+   * --------------------------------------------------------------------- */
+  function countWords(text) {
+    const words = String(text).trim().split(/\s+/).filter(Boolean);
+    return words.length;
+  }
+
+  function initAbstractForm() {
+    const form = byId("abstractForm");
+    const status = byId("abstractStatus");
+    if (!form || !status || !sections.abstracts) return;
+    const limit = (content.abstracts || {}).wordLimit || 300;
+    const textArea = byId("absText");
+    const counter = byId("absWordCount");
+
+    function updateCount() {
+      const n = countWords(textArea.value);
+      counter.innerHTML = n + " / " + limit + " words";
+      counter.classList.toggle("is-over", n > limit);
+    }
+    textArea.addEventListener("input", updateCount);
+    updateCount();
+
+    // Clear a field's error as soon as the visitor fixes it
+    form.addEventListener("input", function (event) { clearFieldError(event.target); });
+    form.addEventListener("change", function (event) { clearFieldError(event.target); });
+    function clearFieldError(field) {
+      const box = field.closest && field.closest(".has-error");
+      if (!box) return;
+      box.classList.remove("has-error");
+      box.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+      const note = box.querySelector(".field-error");
+      if (note) note.remove();
+    }
+
+    function setError(field, message) {
+      const box = field.closest(".field, .choice-group, .choice-consent") || field.parentElement;
+      field.setAttribute("aria-invalid", "true");
+      box.classList.add("has-error");
+      let note = box.querySelector(".field-error");
+      if (!note) {
+        note = document.createElement("p");
+        note.className = "field-error";
+        box.appendChild(note);
+      }
+      note.textContent = message;
+    }
+    function clearErrors() {
+      form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+      form.querySelectorAll(".has-error").forEach(function (el) { el.classList.remove("has-error"); });
+      form.querySelectorAll(".field-error").forEach(function (el) { el.remove(); });
+    }
+
+    function validate() {
+      clearErrors();
+      let first = null;
+      function fail(field, message) { setError(field, message); if (!first) first = field; }
+      ["absFirstName", "absLastName", "absEmail", "absPosition", "absInstitution", "absCountry",
+       "absTitle", "absAuthors", "absAffiliations", "absText"].forEach(function (id) {
+        const field = byId(id);
+        if (!field.value.trim()) fail(field, "Please fill in this field.");
+      });
+      const email = byId("absEmail");
+      if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+        fail(email, "Please enter a valid email address.");
+      }
+      if (countWords(textArea.value) > limit) {
+        fail(textArea, "The abstract is longer than " + limit + " words.");
+      }
+      const preference = form.querySelector('input[name="preference"]:checked');
+      if (!preference) fail(form.querySelector('input[name="preference"]'), "Please choose a preference.");
+      const consent = byId("absConsent");
+      if (!consent.checked) fail(consent, "Please confirm to submit.");
+      if (first) first.focus();
+      return !first;
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      status.classList.remove("is-error", "is-success");
+      if (!validate()) {
+        status.textContent = "Please check the highlighted fields.";
+        status.classList.add("is-error");
+        return;
+      }
+      const honeypot = byId("absWebsite");
+      if (honeypot && honeypot.value) { form.reset(); updateCount(); return; }
+
+      if (isEmpty(content.abstractSheetUrl)) {
+        status.textContent = "Submissions are not connected yet, so nothing was sent. Please try again soon.";
+        status.classList.add("is-error");
+        return;
+      }
+
+      const body = new URLSearchParams();
+      ["firstName", "lastName", "email", "position", "institution", "country",
+       "title", "authors", "affiliations", "abstract"].forEach(function (name) {
+        body.append(name, form.elements[name].value.trim());
+      });
+      body.append("preference", form.querySelector('input[name="preference"]:checked').value);
+      body.append("consent", "yes");
+
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      status.textContent = "Sending…";
+      fetch(content.abstractSheetUrl, { method: "POST", body: body })
+        .then(function (response) { return response.json(); })
+        .then(function (result) {
+          if (!result || result.result !== "success") throw new Error((result && result.message) || "Not saved");
+          // On the abstract page: go back to the main page, which shows the confirmation
+          const returnTo = form.getAttribute("data-return");
+          if (returnTo) {
+            window.location.href = returnTo + "?abstract=" + encodeURIComponent(result.id || "received");
+            return;
+          }
+          status.textContent = "Thank you! Your abstract was received" +
+            (result.id ? " (reference " + result.id + ")" : "") + ".";
+          status.classList.add("is-success");
+          form.reset();
+          updateCount();
+        })
+        .catch(function () {
+          status.textContent = "Sorry, something went wrong and your abstract was not saved. Please try again later or email the organizers.";
+          status.classList.add("is-error");
+        })
+        .finally(function () { button.disabled = false; });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+   * Confirmation after an abstract was submitted (index.html?abstract=REFERENCE)
+   * --------------------------------------------------------------------- */
+  function initSubmitToast() {
+    const toast = byId("submitToast");
+    if (!toast) return;
+    const params = new URLSearchParams(window.location.search);
+    const reference = params.get("abstract");
+    if (!reference) return;
+    const text = byId("submitToastText");
+    const safeRef = /^[A-Za-z0-9-]{1,20}$/.test(reference) && reference !== "received" ? reference : "";
+    text.textContent = "Thank you! Your abstract was received" +
+      (safeRef ? " (reference " + safeRef + ")." : ".");
+    toast.hidden = false;
+    // Clean the address, so a reload or a shared link does not show the message again
+    try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (error) { /* ignore */ }
+    byId("submitToastClose").addEventListener("click", function () { toast.hidden = true; });
+  }
+
+  /* ------------------------------------------------------------------------
+   * Hero photo: a random Vancouver photo for each visit. It stays the same
+   * while the visitor moves around the site (sessionStorage); a reload (F5)
+   * picks a different one.
+   * --------------------------------------------------------------------- */
+  function isReload() {
+    try {
+      const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (nav) return nav.type === "reload";
+      return !!(performance.navigation && performance.navigation.type === 1);
+    } catch (error) { return false; }
+  }
+
+  function initHeroPhoto() {
+    const hero = byId("hero");
+    const layer = byId("heroPhoto");
+    const photos = (content.heroPhotos || []).filter(function (p) { return !isEmpty(p.src); });
+    if (!hero || !layer || !photos.length) return;
+
+    const storageKey = "iprompt.heroPhoto";
+    let saved = -1;
+    try { saved = parseInt(sessionStorage.getItem(storageKey), 10); } catch (error) { /* storage blocked */ }
+    const hasSaved = saved >= 0 && saved < photos.length;
+    let index = saved;
+    if (!hasSaved || isReload()) {
+      // Random photo; on reload, never the same one twice in a row
+      do { index = Math.floor(Math.random() * photos.length); }
+      while (photos.length > 1 && hasSaved && index === saved);
+    }
+    try { sessionStorage.setItem(storageKey, String(index)); } catch (error) { /* storage blocked */ }
+
+    const photo = photos[index];
+    // Small (1200 px) version when the photo is drawn at most ~1200–1400 device pixels wide
+    const dpr = window.devicePixelRatio || 1;
+    const portrait = window.matchMedia("(orientation: portrait), (max-width: 640px)").matches;
+    // On portrait screens the photo covers the tall hero, so it is drawn wider than the screen
+    const drawnWidth = portrait
+      ? Math.max(window.innerWidth, hero.offsetHeight * (photo.ratio || 1.5)) * dpr
+      : window.innerWidth * dpr;
+    const small = drawnWidth <= (portrait ? 1250 : 1400);
+    const url = (small && !isEmpty(photo.srcSmall)) ? photo.srcSmall : photo.src;
+    hero.style.setProperty("--hero-ratio", String(photo.ratio || 1.5));
+    hero.style.setProperty("--hero-focus", photo.focus || "50% 50%");
+    hero.style.setProperty("--hero-focus-m", photo.focusMobile || photo.focus || "50% 50%");
+    hero.style.setProperty("--hero-veil", String(photo.veil != null ? photo.veil : 0.7));
+    hero.style.setProperty("--hero-veil-m", String(photo.veilMobile != null ? photo.veilMobile : (photo.veil != null ? photo.veil : 0.7)));
+    hero.setAttribute("data-photo", String(index + 1));
+
+    const image = new Image();
+    image.onload = function () {
+      layer.style.backgroundImage = 'url("' + url + '")';
+      hero.classList.add("has-photo");
+    };
+    image.src = url;
   }
 
   /* ------------------------------------------------------------------------
@@ -703,6 +911,6 @@
   [
     renderRegistration, renderAbout, renderKeyDates, renderSpeakers, renderProgram, renderAbstracts,
     renderVenue, renderSponsorship, renderSponsorLogos, renderCommittee,
-    renderContacts, renderFooter, initCalendar, initNotifyForm, initNav, initReveal
+    renderContacts, renderFooter, initCalendar, initNotifyForm, initAbstractForm, initSubmitToast, initHeroPhoto, initNav, initReveal
   ].forEach(safely);
 })();

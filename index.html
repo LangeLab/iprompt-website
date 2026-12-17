@@ -50,6 +50,7 @@
         <ul class="nav-list">
           <li><a href="#about">About</a></li>
           <li><a href="#dates">Dates</a></li>
+          <li data-section="abstracts"><a href="#abstracts">Abstracts</a></li>
           <li><a href="#venue">Venue</a></li>
           <li data-section="comingSoon"><a href="#coming-soon">Program</a></li>
           <li data-section="speakers" hidden><a href="#speakers">Speakers</a></li>
@@ -57,16 +58,24 @@
           <li><a href="#sponsorship">Sponsors</a></li>
           <li><a href="#people">People</a></li>
         </ul>
-        <a class="btn btn-navy btn-small header-cta js-register" href="#notify">Registration opens Feb 1</a>
+        <a class="btn btn-navy btn-small header-cta" href="abstracts.html">Submit an abstract</a>
       </nav>
     </div>
   </header>
+
+  <!-- Shown after an abstract is submitted on abstracts.html (index.html?abstract=REFERENCE) -->
+  <div class="submit-toast" id="submitToast" role="status" aria-live="polite" hidden>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+    <p id="submitToastText">Thank you! Your abstract was received.</p>
+    <button type="button" class="submit-toast-close" id="submitToastClose" aria-label="Close">×</button>
+  </div>
 
   <main id="main">
     <!-- =================================================================== -->
     <!-- HERO — key information written directly in the HTML                 -->
     <!-- =================================================================== -->
-    <section class="hero hero-photo" id="hero" aria-labelledby="heroTitle">
+    <section class="hero hero-bg" id="hero" aria-labelledby="heroTitle">
+      <div class="hero-photo-layer" id="heroPhoto" aria-hidden="true"></div>
       <div class="container hero-content">
         <img class="hero-logo fade-up" style="--delay: 0s" src="assets/logo/iprompt-logo-full.svg" alt="iPROMPT" width="400" height="120">
 
@@ -81,21 +90,21 @@
             <time datetime="2027-04-12">April 12</time>–<time datetime="2027-04-13">13, 2027</time>
           </p>
           <p class="hero-place">
-            <a class="hero-venue-name" href="https://www.bcchr.ca/" target="_blank" rel="noopener">BC Children's Hospital Research Institute</a><span class="nowrap">, Auditorium</span><br>
-            <a href="#venue">938 28th Ave W, Vancouver, BC V5Z 4H4</a>
+            <a class="hero-venue-name" href="https://www.bcchr.ca/" target="_blank" rel="noopener">BC Children's Hospital Research Institute</a><span class="nowrap">, Chan Auditorium</span><br>
+            <a href="#venue">938 28th Ave W, Vancouver, BC V5Z 4H4, Canada</a>
           </p>
         </div>
 
         <div class="hero-actions fade-up" style="--delay: .4s">
-          <a class="btn btn-navy js-register" href="#notify">Registration opens February 1</a>
-          <a class="btn btn-outline" href="#notify">Get updates</a>
+          <a class="btn btn-navy" href="abstracts.html">Submit an abstract</a>
+          <a class="btn btn-outline js-register" href="#notify">Registration opens soon</a>
           <div class="calendar-menu">
             <button type="button" class="btn btn-outline" id="calendarToggle" aria-expanded="false" aria-controls="calendarOptions">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm-2 8h14v10H5V10z"/></svg>
               Add to calendar
             </button>
             <ul class="calendar-options" id="calendarOptions" hidden>
-              <li><a id="googleCalendarLink" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=iPROMPT%202027&amp;dates=20270412%2F20270414&amp;location=BC%20Children%27s%20Hospital%20Research%20Institute%2C%20Auditorium%2C%20938%2028th%20Ave%20W%2C%20Vancouver%2C%20BC%20V5Z%204H4" target="_blank" rel="noopener">Google Calendar</a></li>
+              <li><a id="googleCalendarLink" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=iPROMPT%202027&amp;dates=20270412%2F20270414&amp;location=BC%20Children%27s%20Hospital%20Research%20Institute%2C%20Chan%20Auditorium%2C%20938%2028th%20Ave%20W%2C%20Vancouver%2C%20BC%20V5Z%204H4%2C%20Canada" target="_blank" rel="noopener">Google Calendar</a></li>
               <li><a id="icsLink" href="iprompt.ics" download="iprompt-2027.ics">Outlook / Apple (.ics)</a></li>
             </ul>
           </div>
@@ -146,6 +155,22 @@
     </section>
 
     <!-- =================================================================== -->
+    <!-- CALL FOR ABSTRACTS — the form posts to a Google Sheet (Apps Script)  -->
+    <!-- =================================================================== -->
+    <section class="section" id="abstracts" data-section="abstracts" aria-labelledby="abstractsTitle">
+      <div class="container abstracts-teaser reveal">
+        <div>
+          <p class="eyebrow">Call for abstracts</p>
+          <h2 class="section-title" id="abstractsTitle">Submit an <span class="accent">abstract</span></h2>
+          <p class="section-lead" id="abstractsIntro">Share your work on proteomics in molecular pathology, tumour boards and clinical proteomics.</p>
+        </div>
+        <div class="abstracts-teaser-side">
+          <a class="btn btn-navy" href="abstracts.html">Submit an abstract</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- VENUE                                                               -->
     <!-- =================================================================== -->
     <section class="section" id="venue" data-section="venue" aria-labelledby="venueTitle">
@@ -155,7 +180,7 @@
           <h2 class="section-title" id="venueTitle">See you in <span class="accent">Vancouver</span></h2>
           <div class="venue-details" id="venueDetails">
             <!-- Fallback if JavaScript fails -->
-            <p>BC Children's Hospital Research Institute, Auditorium<br>938 28th Ave W, Vancouver, BC V5Z 4H4</p>
+            <p>BC Children's Hospital Research Institute, Chan Auditorium<br>938 28th Ave W, Vancouver, BC V5Z 4H4, Canada</p>
           </div>
         </div>
         <div class="map-column reveal">
@@ -200,16 +225,6 @@
       </div>
     </section>
 
-    <!-- PHASE 2: Call for abstracts (hidden until sections.abstracts = true) -->
-    <section class="section" id="abstracts" data-section="abstracts" aria-labelledby="abstractsTitle" hidden>
-      <div class="container narrow">
-        <div class="section-head reveal">
-          <p class="eyebrow">Call for abstracts</p>
-          <h2 class="section-title" id="abstractsTitle">Submit an <span class="accent">abstract</span></h2>
-        </div>
-        <div class="reveal" id="abstractsBody"></div>
-      </div>
-    </section>
 
     <!-- =================================================================== -->
     <!-- SPONSORSHIP                                                         -->

@@ -18,7 +18,7 @@ window.siteContent = {
   // Set to false before the public launch.
   draftMode: false,
 
-  // Registration link (external platform). Empty → "Registration opens February 1".
+  // Registration link (external platform). Empty → "Registration opens soon".
   // Filled → every registration button switches to "Register".
   registrationUrl: "",
 
@@ -30,6 +30,35 @@ window.siteContent = {
   // (ends in /exec). When filled, emails typed on the site are saved to the sheet.
   // Takes priority over notifyFormUrl.
   notifySheetUrl: "https://script.google.com/macros/s/AKfycbySplahjZjiQ_XKppKVIFk1oZ3ElYHsy62p885cFQCvRM8pl3sx3CrCC0Vmv7xeGqXBSA/exec",
+
+  // Abstract form → Google Sheet. Paste the URL of the abstract Apps Script web app
+  // (google-apps-script/abstractForm.gs, ends in /exec). Empty → the form shows a
+  // "not connected yet" message and sends nothing.
+  abstractSheetUrl: "https://script.google.com/macros/s/AKfycbxpx1zF_RM6OzlNk92DHsr6gKw6AiuCb31Bex-KI4KYrBCQe_OLsuGU-wI8IbjZYfLs/exec",
+
+  // ---------------------------------------------------------------------------
+  // HERO PHOTOS — one is chosen at random for each visit. It stays the same while
+  // the visitor moves around the site; reloading the page (F5) picks another one.
+  //   src / srcSmall: large (2400 px) and small (1200 px) versions in assets/hero/
+  //   ratio:  width / height of the photo
+  //   focus:  which part to keep on wide screens, as "x% y%" (50% 50% = centre)
+  //   focusMobile: which part to show behind the text on phones, as "x% y%"
+  //   veil / veilMobile: strength of the white layer over the photo on wide screens /
+  //           on phones and upright tablets (0–1).
+  //           Each value was measured so that all hero text stays readable (WCAG AA).
+  //   credit: photographer on Unsplash (Unsplash License; credit not required)
+  // To remove a photo, delete its line. To add one, copy a line and measure its veil.
+  // ---------------------------------------------------------------------------
+  heroPhotos: [
+    { src: "assets/hero/vancouver-1.jpg", srcSmall: "assets/hero/vancouver-1-1200.jpg", ratio: 1.6, focus: "50% 72%", focusMobile: "62% 78%", veil: 0.55, veilMobile: 0.55, credit: "Aditya Chinchure" },
+    { src: "assets/hero/vancouver-2.jpg", srcSmall: "assets/hero/vancouver-2-1200.jpg", ratio: 1.778, focus: "50% 55%", focusMobile: "90% 52%", veil: 0.65, veilMobile: 0.5, credit: "Alf Palacios" },
+    { src: "assets/hero/vancouver-3.jpg", srcSmall: "assets/hero/vancouver-3-1200.jpg", ratio: 1.333, focus: "50% 45%", focusMobile: "55% 62%", veil: 0.65, veilMobile: 0.65, credit: "An" },
+    { src: "assets/hero/vancouver-4.jpg", srcSmall: "assets/hero/vancouver-4-1200.jpg", ratio: 1.5, focus: "50% 50%", focusMobile: "78% 55%", veil: 0.75, veilMobile: 0.75, credit: "Jeffrey Eisen" },
+    { src: "assets/hero/vancouver-5.jpg", srcSmall: "assets/hero/vancouver-5-1200.jpg", ratio: 1.5, focus: "50% 55%", focusMobile: "30% 60%", veil: 0.75, veilMobile: 0.8, credit: "John Wilander" },
+    { src: "assets/hero/vancouver-6.jpg", srcSmall: "assets/hero/vancouver-6-1200.jpg", ratio: 1.5, focus: "50% 55%", focusMobile: "55% 50%", veil: 0.8, veilMobile: 0.8, credit: "Michael Denning" },
+    { src: "assets/hero/vancouver-7.jpg", srcSmall: "assets/hero/vancouver-7-1200.jpg", ratio: 1.615, focus: "50% 70%", focusMobile: "50% 78%", veil: 0.65, veilMobile: 0.7, credit: "Mike Benna" },
+    { src: "assets/hero/vancouver-8.jpg", srcSmall: "assets/hero/vancouver-8-1200.jpg", ratio: 1.499, focus: "50% 55%", focusMobile: "40% 55%", veil: 0.7, veilMobile: 0.7, credit: "Stephen H" }
+  ],
 
   event: {
     shortName: "iPROMPT 2027",
@@ -56,7 +85,7 @@ window.siteContent = {
     // Phase 2
     speakers: false,
     program: false,
-    abstracts: false,
+    abstracts: true,       // Call for abstracts + submission form
     sponsorLogos: false
   },
 
@@ -74,9 +103,10 @@ window.siteContent = {
   // KEY DATES
   // ---------------------------------------------------------------------------
   keyDates: [
-    { label: "Abstract / poster submission opens", date: "2027-01-01" },
-    { label: "Registration opens", date: "2027-02-01" },
-    { label: "Abstract / poster submission closes", date: "2027-03-01" },
+    // Use `text` instead of `date` for items without a fixed date (e.g. "Open now").
+    // bold: true → the label is bold (highlight: true also adds the coral dot).
+    { label: "Abstract submission (poster or short talk)", text: "Open now", highlight: true },
+    { label: "Registration opens", text: "Soon", bold: true },
     { label: "Symposium · Day 1", date: "2027-04-12", highlight: true },
     { label: "Symposium · Day 2", date: "2027-04-13", highlight: true }
   ],
@@ -87,8 +117,8 @@ window.siteContent = {
   venue: {
     name: "BC Children's Hospital Research Institute",
     url: "https://www.bcchr.ca/",
-    room: "Auditorium",
-    address: "938 28th Ave W, Vancouver, BC V5Z 4H4",
+    room: "Chan Auditorium",
+    address: "938 28th Ave W, Vancouver, BC V5Z 4H4, Canada",
     // How to get in: shown under "Entrance" in the Venue section.
     entrance: "Door 18",
     entranceNote: "",
@@ -101,7 +131,7 @@ window.siteContent = {
     // OpenStreetMap embed (no account or key needed).
     mapEmbedUrl: "https://www.openstreetmap.org/export/embed.html?bbox=-123.1335%2C49.2427%2C-123.1195%2C49.2486&layer=mapnik&marker=49.245668%2C-123.126506",
     // Opens the venue in Google Maps in a new tab (button under the map).
-    mapLink: "https://www.google.com/maps/search/?api=1&query=BC+Children%27s+Hospital+Research+Institute%2C+938+28th+Ave+W%2C+Vancouver%2C+BC+V5Z+4H4",
+    mapLink: "https://www.google.com/maps/search/?api=1&query=BC+Children%27s+Hospital+Research+Institute%2C+938+28th+Ave+W%2C+Vancouver%2C+BC+V5Z+4H4%2C+Canada",
     // Opens the venue in Apple Maps (same pin as the map above). Empty → button hidden.
     appleMapLink: "https://maps.apple.com/?ll=49.245668,-123.126506&q=BC%20Children%27s%20Hospital%20Research%20Institute"
   },
@@ -220,11 +250,12 @@ window.siteContent = {
     }
   ],
 
+  // Call for abstracts (the form itself is in index.html; answers go to abstractSheetUrl).
+  // Keep wordLimit in sync with the Apps Script (abstractForm.gs).
   abstracts: {
-    instructions: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-    deadline: "2027-03-01",
-    submissionUrl: "",
-    isSample: true
+    intro: "Share your work on proteomics in molecular pathology, tumour boards and clinical proteomics.",
+    deadline: "",          // "YYYY-MM-DD"; empty → no deadline is shown
+    wordLimit: 300
   },
 
   // Sponsors: { name, tier: "Gold" | "Silver" | "Bronze" | "Friends", logo, url }
