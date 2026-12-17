@@ -1013,6 +1013,8 @@ p { margin: 0 0 1em; }
 @media (max-width: 800px) { .abstracts-teaser { grid-template-columns: 1fr; } }
 /* Abstract page */
 .abstract-facts-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+/* Hide the list while it has nothing to show (the deadline line is hidden until a date is set) */
+.abstract-facts:not(:has(li:not([hidden]))) { display: none; }
 .section-form { padding-top: 1.5rem; }
 
 /* Confirmation after submitting an abstract */
